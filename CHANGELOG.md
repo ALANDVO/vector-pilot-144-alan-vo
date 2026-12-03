@@ -1,6 +1,18 @@
 # Changelog
 
+## 1.6.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.5.0 — work-in-progress checkpoint
+
+### unfolded-core
+- Initial release with thickness detection, bend detection, flange tree, bend allowance, and Unfolded output
+
+### dxf-workflow
+- $dxf skill: flat pattern of bent part workflow
+- Enhanced dxf exporter with shape metadata (area, type) for CUT/BEND layers
+- End-to-end test: test_dxf_workflow_with_unfold
 
 Partial code published for continued development. Known issues: STATUS.md.
 

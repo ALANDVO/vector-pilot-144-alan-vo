@@ -1,6 +1,6 @@
 # vector-pilot-144-alan-vo — Alan Vo
 
-Current version: `1.5.0`.
+Current version: `1.6.0`.
 
 > Work in progress. This checkpoint may be incomplete or fail tests. See PLAN.md and STATUS.md before use.
 
@@ -78,9 +78,9 @@ pytest tests/test_unfold.py -v
 
 ### Completed
 - **unfold-core**: Sheet-metal unfolding with thickness detection, bend detection, bend allowance calculation, and Unfolded output
+- **dxf-workflow**: $dxf skill: flat pattern of bent part workflow — unfold a bent part and export as DXF with CUT and BEND layers
 
 ### Planned
-- **dxf-workflow**: $dxf skill integration for flat pattern export
 - **dfm-sendcutsend-integration**: Consume Unfolded.bends for DFM and SendCutSend
 - **test-fixtures**: U-channel bracket test fixtures
 
