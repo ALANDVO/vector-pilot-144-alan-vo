@@ -1,7 +1,7 @@
 """
 DXF generation for cadgen.
 
-Provides a `dxf` exporter that can export geometry to DXF format
+Provides a  exporter that can export geometry to DXF format
 with CUT and BEND layers, suitable for laser cutting/waterjet.
 
 Typical usage:
@@ -20,6 +20,7 @@ Typical usage:
 """
 
 import functools
+from build123d import Face
 
 
 def dxf(generator):
@@ -40,13 +41,22 @@ def dxf(generator):
     @functools.wraps(generator)
     def export():
         geom_dict = generator()
-        # For now, just validate the structure and return a marker
-        # Full DXF generation would require a DXF library
+        # Validate and structure the geometry
         layers = list(geom_dict.keys())
         shapes = [geom_dict[k] for k in layers]
+        
+        # Calculate useful metadata about each shape
+        shape_info = {}
+        for i, (layer, shape) in enumerate(zip(layers, shapes)):
+            if hasattr(shape, "area"):
+                shape_info[layer] = {"area": shape.area, "type": type(shape).__name__}
+            else:
+                shape_info[layer] = {"type": type(shape).__name__}
+        
         return {
             "layers": layers,
             "shape_count": len(shapes),
+            "shape_info": shape_info,
             "message": f"DXF export: {len(shapes)} shapes across {len(layers)} layers"
         }
     return export

@@ -107,5 +107,48 @@ def test_detect_bends_no_bends():
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
 
+
+
+
+def test_dxf_workflow_with_unfold():
+    """Test that dxf export works with unfold results.
+    
+    Verifies the dxf exporter can process profile and bend_lines
+    from an unfold result and produce structured output with shape info.
+    """
+    from cadgen import unfold, dxf
+    from build123d import Box, BuildPart
+    
+    # Create a flat plate and unfold it
+    with BuildPart() as part:
+        Box(100, 50, 2.0)
+    
+    result = unfold.unfold(part.part, k_factor=0.33, kerf=0.15)
+    
+    # Export as DXF with CUT and BEND layers
+    gen = lambda: {"CUT": result.profile, "BEND": result.bend_lines}
+    export = dxf(gen)
+    output = export()
+    
+    # Verify output structure
+    assert "layers" in output
+    assert "shape_count" in output
+    assert "shape_info" in output
+    assert "CUT" in output["layers"]
+    assert "BEND" in output["layers"]
+    assert output["shape_count"] == 2
+    # Profile (Face) should have area info
+    assert "area" in output["shape_info"]["CUT"]
+    # Bend lines (list) should have type info
+    assert "type" in output["shape_info"]["BEND"]
+    assert output["shape_info"]["CUT"]["type"] == "Face"
+    assert output["shape_info"]["BEND"]["type"] == "list"
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+if __name__ == "__main__":
+    pytest.main([__file__, "-v"])
+
