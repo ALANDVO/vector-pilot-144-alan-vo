@@ -599,4 +599,43 @@ def unfold(shape: Solid, *, k_factor: float = 0.33, bend_table: Optional[dict] =
     return result
 
 
+
+
+def dxf_from_unfold(result: Unfolded) -> dict:
+    """Generate DXF output structure from an Unfolded result.
+    
+    Returns a dict with layers, shape_count, shape_info, and message,
+    compatible with the cadgen.dxf exporter pattern.
+    
+    Args:
+        result: Unfolded result from cadgen.unfold.unfold()
+        
+    Returns:
+        Dict with keys: layers, shape_count, shape_info, message
+    """
+    from build123d import Face
+    
+    # Build layer dict - CUT profile, BEND bend lines
+    # Always include both layers per the dxf workflow pattern
+    geom_dict = {"CUT": result.profile} if result.profile is not None else {}
+    geom_dict["BEND"] = result.bend_lines if result.bend_lines else []
+    
+    # Calculate shape info
+    shape_info = {}
+    layer_idx = 0
+    for layer, shape in geom_dict.items():
+        if hasattr(shape, "area"):
+            shape_info[layer] = {"area": shape.area, "type": type(shape).__name__}
+        else:
+            shape_info[layer] = {"type": type(shape).__name__}
+        layer_idx += 1
+    
+    return {
+        "layers": list(geom_dict.keys()),
+        "shape_count": len(geom_dict),
+        "shape_info": shape_info,
+        "message": f"DXF export: {len(geom_dict)} shapes across {len(geom_dict)} layers"
+    }
+
+
 __all__ = ["unfold", "Unfolded", "BendRecord", "detect_thickness", "detect_bends", "compute_bend_allowance"]
