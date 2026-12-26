@@ -630,11 +630,27 @@ def dxf_from_unfold(result: Unfolded) -> dict:
             shape_info[layer] = {"type": type(shape).__name__}
         layer_idx += 1
     
+    # Build bends list from the unfolded result for generator-templates.md compatibility
+    bends_out = []
+    for bend in result.bends:
+        bends_out.append(
+            {
+                "angle": bend.angle,
+                "direction": bend.direction,
+                "r_in": bend.r_in,
+                "allowance": bend.allowance,
+                "line": bend.line,
+                "flange_lengths": bend.flange_lengths,
+                "nearest_cut_distance": bend.nearest_cut_distance,
+            }
+        )
+    
     return {
         "layers": list(geom_dict.keys()),
         "shape_count": len(geom_dict),
         "shape_info": shape_info,
-        "message": f"DXF export: {len(geom_dict)} shapes across {len(geom_dict)} layers"
+        "message": f"DXF export: {len(geom_dict)} shapes across {len(geom_dict)} layers",
+        "bends": bends_out,
     }
 
 
