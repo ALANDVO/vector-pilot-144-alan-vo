@@ -655,3 +655,49 @@ def dxf_from_unfold(result: Unfolded) -> dict:
 
 
 __all__ = ["unfold", "Unfolded", "BendRecord", "detect_thickness", "detect_bends", "compute_bend_allowance"]
+
+
+def dxf_template(result: Unfolded) -> dict:
+    """
+    Generate a DXF template dict from an Unfolded result.
+    
+    Maps the Unfolded output to a dict suitable for DXF generation,
+    including profile, bend_lines, and per-bend records.
+    
+    Args:
+        result: Unfolded result from cadgen.unfold.unfold()
+        
+    Returns:
+        Dict with keys: profile, bend_lines, bends
+    """
+    from build123d import Face
+    
+    # Profile: the flat blank profile
+    profile = result.profile
+    
+    # Bend lines: one open line per bend on the blank
+    bend_lines = result.bend_lines if result.bend_lines else []
+    
+    # Bend records: per-bend details for the template
+    bends = []
+    for idx, bend in enumerate(result.bends):
+        bends.append(
+            {
+                "angle": bend.angle,                           # radians
+                "direction": bend.direction,                   # UP/DOWN
+                "r_in": bend.r_in,                             # inside radius
+                "allowance": bend.allowance,                   # BA = θ·(r + K·t)
+                "line": bend.line,                             # bend line edge
+                "flange_lengths": bend.flange_lengths,         # lengths either side
+                "nearest_cut_distance": bend.nearest_cut_distance,  # to nearest cut/hole
+            }
+        )
+    
+    return {
+        "profile": profile,
+        "bend_lines": bend_lines,
+        "bends": bends,
+    }
+
+
+__all__ = ["unfold", "Unfolded", "BendRecord", "detect_thickness", "detect_bends", "compute_bend_allowance", "dxf_template"]
