@@ -1,6 +1,6 @@
 # vector-pilot-144-alan-vo — Alan Vo
 
-Current version: `1.8.0`.
+Current version: `1.9.0`.
 
 > Work in progress. This checkpoint may be incomplete or fail tests. See PLAN.md and STATUS.md before use.
 
@@ -8,7 +8,6 @@ Current version: `1.8.0`.
 Give your agent CAD superpowers.
 
 ## Project Structure
-
 ```
 vector-pilot-144-alan-vo/
 ├── packages/
@@ -55,6 +54,13 @@ result = unfold.unfold(part.part, k_factor=0.33, kerf=0.15)
 # result.profile - flat blank Face
 # result.bend_lines - list of Edges for BEND layer
 # result.bends - list of BendRecord with detailed bend info
+
+# dxf_template maps Unfolded result to DXF-ready dict
+from cadgen.unfold import dxf_template
+template = dxf_template(result)
+# template.profile - flat blank profile
+# template.bend_lines - list of Edges for BEND layer
+# template.bends - list of dicts with angle, direction, r_in, allowance, line, flange_lengths, nearest_cut_distance
 ```
 
 ### Skills
@@ -78,11 +84,11 @@ pytest tests/test_unfold.py -v
 
 ### Completed
 - **unfold-core**: Sheet-metal unfolding with thickness detection, bend detection, bend allowance calculation, and Unfolded output
-- **dxf-workflow**: $dxf skill: flat pattern of bent part workflow — unfold a bent part and export as DXF with CUT and BEND layers
+- **dxf-workflow**: $dxf skill: flat pattern of bent part workflow — unfold a bent part and export as DXF with CUT and BEND layers. Supports `dxf_template()` to map Unfolded output to DXF-ready dict.
 
 ### Planned
 - **dfm-sendcutsend-integration**: Consume Unfolded.bends for DFM and SendCutSend
-- **test-fixtures**: U-channel bracket test fixtures
+- **test-fixtures**: U-channel bracket test fixtures (folded + unfolded STEP files)
 
 ## License
 
